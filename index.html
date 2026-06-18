@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>쇼츠 대본 생성기</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          쇼튜버
+        </div>
+        <h1>쇼츠 대본 생성기</h1>
+        <p>채널 → 주제 → 디테일 → 자동 생성</p>
+      </header>
+
+      <section class="channel-section" aria-labelledby="channel-title">
+        <h2 id="channel-title">채널 선택</h2>
+        <div class="channel-strip" role="list">
+          <button class="channel-card selected" type="button" data-channel="맛있는 친구들" role="listitem">
+            <span>맛있는 친구들</span>
+            <strong>먹거리 대체템</strong>
+          </button>
+          <button class="channel-card" type="button" data-channel="뷰티 캐처" role="listitem">
+            <span>뷰티 캐처</span>
+            <strong>화장품 비교템</strong>
+          </button>
+          <button class="channel-card" type="button" data-channel="생활템 연구소" role="listitem">
+            <span>생활템 연구소</span>
+            <strong>생활용품 실험</strong>
+          </button>
+          <button class="channel-card" type="button" data-channel="추억마트" role="listitem">
+            <span>추억마트</span>
+            <strong>복각/부활템</strong>
+          </button>
+        </div>
+      </section>
+
+      <nav class="stepper" aria-label="대본 생성 단계">
+        <button class="step active" type="button" data-step-jump="1">
+          <span>1</span>
+          주제
+        </button>
+        <i></i>
+        <button class="step" type="button" data-step-jump="2">
+          <span>2</span>
+          제품
+        </button>
+        <i></i>
+        <button class="step" type="button" data-step-jump="3">
+          <span>3</span>
+          공감
+        </button>
+        <i></i>
+        <button class="step" type="button" data-step-jump="4">
+          <span>4</span>
+          생성
+        </button>
+      </nav>
+
+      <section class="stage active" data-stage="1" aria-labelledby="stage-one-title">
+        <article class="panel">
+          <h2 id="stage-one-title">대본 유형</h2>
+          <div class="type-grid">
+            <button class="type-card selected" type="button" data-type="가성비 폭격형" data-flow="비싼 대장 → 저렴한 대체템">
+              <span class="type-icon fire"></span>
+              <strong>가성비 폭격형</strong>
+              <small>비싼 대장 → 저렴</small>
+            </button>
+            <button class="type-card" type="button" data-type="브랜드 자폭형" data-flow="브랜드가 직접 만든 역전 포인트">
+              <span class="type-icon skull"></span>
+              <strong>브랜드 자폭형</strong>
+              <small>브랜드가 직접</small>
+            </button>
+            <button class="type-card" type="button" data-type="신제품 빈정형" data-flow="신상 → 극찬">
+              <span class="type-icon sparkle"></span>
+              <strong>신제품 빈정형</strong>
+              <small>신상 → 극찬</small>
+            </button>
+            <button class="type-card" type="button" data-type="상위호환형" data-flow="더 좋은데 싸다">
+              <span class="type-icon bolt"></span>
+              <strong>상위호환형</strong>
+              <small>더 좋은데 싸다</small>
+            </button>
+            <button class="type-card wide" type="button" data-type="허킹/복사형" data-flow="니즈가 분명한 복사템">
+              <span class="type-icon bag"></span>
+              <strong>허킹/복사형</strong>
+              <small>니즈가 뚜렷</small>
+            </button>
+            <button class="type-card wide" type="button" data-type="추억템 부활형" data-flow="단종 → 대체품">
+              <span class="type-icon tape"></span>
+              <strong>추억템 부활형</strong>
+              <small>단종 → 대체품</small>
+            </button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <label class="field">
+            <span>시작 제품 / 대장</span>
+            <input id="baseProduct" type="text" placeholder="예: 교촌치킨 허니콤보 / 스타벅스 바닐라 라떼" />
+          </label>
+        </article>
+
+        <button class="primary-action" type="button" data-next="2">다음 →</button>
+      </section>
+
+      <section class="stage" data-stage="2" aria-labelledby="stage-two-title">
+        <button class="back-button" type="button" data-prev="1">← 뒤로</button>
+
+        <article class="summary-card">
+          <span>시작 기준</span>
+          <strong id="baseSummary">이구동성</strong>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2 id="stage-two-title">대체 제품 정보</h2>
+            <span>쿠팡에서 찾은 실제 제품</span>
+          </div>
+
+          <label class="field">
+            <span>제품명 *</span>
+            <input id="productName" type="text" placeholder="예: 몽쉘 버터갈릭소스 500g" />
+          </label>
+          <label class="field">
+            <span>가격</span>
+            <input id="price" type="text" placeholder="예: 8,900원" />
+          </label>
+          <label class="field">
+            <span>특징</span>
+            <input id="feature" type="text" placeholder="예: 찹쌀가루 사용" />
+          </label>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2>의심 대화체</h2>
+            <span>선택</span>
+          </div>
+          <textarea id="skepticLine" rows="3" placeholder='예: "맛만 비슷한 거 아니야?"'></textarea>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2>제품 소구점 / 리뷰</h2>
+            <span>선택</span>
+          </div>
+          <textarea id="reviewText" rows="5" placeholder="리뷰 리스트 직접 입력 또는 이미지 업로드"></textarea>
+          <div class="upload-row">
+            <label class="upload-button">
+              <input id="imageInput" type="file" accept="image/*" />
+              이미지 업로드
+            </label>
+            <span>또는 Ctrl+V로 붙여넣기</span>
+          </div>
+          <div class="preview-grid" id="previewGrid" aria-live="polite"></div>
+        </article>
+
+        <button class="primary-action" type="button" data-next="3">다음 →</button>
+      </section>
+
+      <section class="stage" data-stage="3" aria-labelledby="stage-three-title">
+        <button class="back-button" type="button" data-prev="2">← 뒤로</button>
+
+        <article class="summary-card">
+          <span>선택 유형</span>
+          <strong id="typeSummary">가성비 폭격형</strong>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2 id="stage-three-title">공감 포인트</h2>
+            <span>시청자가 고개 끄덕일 말</span>
+          </div>
+          <textarea id="empathyLine" rows="4" placeholder="예: 요즘 치킨값 너무 비싸지 않냐?"></textarea>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2>후킹 제목</h2>
+            <span>자동 추천 / 직접 수정</span>
+          </div>
+          <div class="hook-list" id="hookList"></div>
+          <label class="field compact-field">
+            <span>선택 후킹 수정</span>
+            <input id="customHook" type="text" placeholder="후킹 제목을 직접 다듬어도 됩니다" />
+          </label>
+        </article>
+
+        <button class="primary-action" type="button" data-next="4">대본 생성 →</button>
+      </section>
+
+      <section class="stage" data-stage="4" aria-labelledby="stage-four-title">
+        <button class="back-button" type="button" data-prev="3">← 뒤로</button>
+
+        <article class="panel result-panel">
+          <div class="section-title">
+            <h2 id="stage-four-title">복붙용 최종 대본</h2>
+            <span id="resultMeta">30초 내외</span>
+          </div>
+          <pre id="scriptOutput"></pre>
+          <div class="result-actions">
+            <button class="secondary-action" type="button" id="copyScript">복사</button>
+            <button class="secondary-action" type="button" id="regenerate">다시 생성</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">복사했어요</div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

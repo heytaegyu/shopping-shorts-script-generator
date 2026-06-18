@@ -42,6 +42,30 @@ function outputTextFromResponse(data) {
   return parts.join("\n").trim();
 }
 
+function outputTextFromGeminiResponse(data) {
+  return (data.candidates || [])
+    .flatMap((candidate) => candidate.content?.parts || [])
+    .map((part) => part.text || "")
+    .join("\n")
+    .trim();
+}
+
+const scriptSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "angle", "script", "notes"],
+  properties: {
+    title: { type: "string" },
+    angle: { type: "string" },
+    script: { type: "string" },
+    notes: {
+      type: "array",
+      maxItems: 2,
+      items: { type: "string" },
+    },
+  },
+};
+
 function systemPrompt() {
   return `너는 유튜브 쇼핑쇼츠 대본 작가다.
 목표는 단순 광고문이 아니라, 사람들이 끝까지 보게 되는 썰형 쇼핑쇼츠 대본을 만드는 것이다.
@@ -60,6 +84,15 @@ function systemPrompt() {
 - 설명문처럼 "~해야 합니다", "~구성이 좋습니다"라고 쓰지 말고, 실제 영상 대본처럼 "~였음", "~라고 함", "~버린 거" 식으로 전개한다.
 - 과장 보장, 의학/건강 효능 단정, 허위 비교는 피한다.
 - 최종 결과는 JSON만 반환한다.`;
+}
+
+function combinedPrompt(payload) {
+  return `${systemPrompt()}
+
+입력값:
+${userPrompt(payload)}
+
+반드시 JSON만 반환해.`;
 }
 
 function userPrompt(payload) {
@@ -112,21 +145,7 @@ async function generateWithOpenAI(payload) {
         format: {
           type: "json_schema",
           name: "shopping_shorts_script",
-          schema: {
-            type: "object",
-            additionalProperties: false,
-            required: ["title", "angle", "script", "notes"],
-            properties: {
-              title: { type: "string" },
-              angle: { type: "string" },
-              script: { type: "string" },
-              notes: {
-                type: "array",
-                maxItems: 2,
-                items: { type: "string" },
-              },
-            },
-          },
+          schema: scriptSchema,
           strict: true,
         },
       },
@@ -151,10 +170,67 @@ async function generateWithOpenAI(payload) {
   };
 }
 
+async function generateWithGemini(payload) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) {
+    const error = new Error("GEMINI_API_KEY is not set");
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [{ text: combinedPrompt(payload) }],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.8,
+        maxOutputTokens: 1200,
+        responseMimeType: "application/json",
+        responseSchema: scriptSchema,
+      },
+    }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error?.message || `Gemini request failed: ${response.status}`);
+    error.statusCode = 502;
+    throw error;
+  }
+
+  return {
+    ...JSON.parse(outputTextFromGeminiResponse(data)),
+    model,
+    provider: "gemini",
+  };
+}
+
+async function generateScript(payload) {
+  if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) {
+    return generateWithGemini(payload);
+  }
+  if (process.env.OPENAI_API_KEY) {
+    return generateWithOpenAI(payload);
+  }
+
+  const error = new Error("Set GEMINI_API_KEY or OPENAI_API_KEY");
+  error.statusCode = 503;
+  throw error;
+}
+
 async function handleGenerate(req, res) {
   try {
     const payload = await readJson(req);
-    const result = await generateWithOpenAI(payload);
+    const result = await generateScript(payload);
     sendJson(res, 200, result);
   } catch (error) {
     sendJson(res, error.statusCode || 500, {
